@@ -74,6 +74,9 @@ extern "C"
   void configfile_free (void);
   bool configfile_scan_arguments (Sint32 arg_count, char **arg_values);
   const char *configfile_get_lang (void);
+#ifndef _WIN32
+  const char *configfile_get_data_dir (void);
+#endif
 
 #ifdef __cplusplus
 }

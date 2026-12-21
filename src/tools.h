@@ -86,6 +86,7 @@ extern "C"
   float calc_target_angle (Sint16 pxs, Sint16 pys, Sint16 pxd, Sint16 pyd);
   float get_new_angle (float old_angle, float new_angle, float agilite);
   bool create_dir (const char *dirname);
+  bool create_dirs (const char *dirname);
 #if defined(_WIN32_WCE)
   void display_windows_ce_infos (void);
 #endif

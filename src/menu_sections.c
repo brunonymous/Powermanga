@@ -40,6 +40,46 @@
 /** Names of the score filenames follow the difficulty level */
 static const char *score_filenames[] =
   { SCOREFILE "-easy", SCOREFILE, SCOREFILE "-hard" };
+
+/**
+ * Return the high scores file of the current difficulty: the shared file if
+ * its pathname is absolute and it can be opened for reading and writing,
+ * otherwise a file in the user's data directory
+ * @return Pathname of the high scores file
+ */
+static const char *
+high_scores_pathname (void)
+{
+  const char *filename = score_filenames[power_conf->difficulty];
+#ifndef _WIN32
+  static char pathname[512];
+  const char *data_dir;
+  const char *name;
+  Sint32 fhand;
+  if (filename[0] == '/')
+    {
+      /* open() rather than access(), so that a setgid binary is checked
+       * with its effective group */
+      fhand = open (filename, O_RDWR);
+      if (fhand != -1)
+        {
+          close (fhand);
+          return filename;
+        }
+    }
+  data_dir = configfile_get_data_dir ();
+  if (data_dir == NULL)
+    {
+      return filename;
+    }
+  name = strrchr (filename, '/');
+  snprintf (pathname, sizeof (pathname), "%s/%s", data_dir,
+            name == NULL ? filename : name + 1);
+  return pathname;
+#else
+  return filename;
+#endif
+}
 /** Code of the current menu section */
 Uint32 menu_section = NO_SECTION_SELECTED;
 
@@ -768,7 +808,7 @@ high_scores_load_file (void)
   size_t fsize;
   FILE *fstream;
   char *filedata;
-  const char *filename = score_filenames[power_conf->difficulty];
+  const char *filename = high_scores_pathname ();
 #if defined(_WIN32_WCE)
   char *pathname = locate_data_file (filename);
   if (pathname == NULL)
@@ -915,7 +955,7 @@ high_score_save (void)
 #if defined(_WIN32_WCE)
   char *pathname;
 #endif
-  const char *filename = score_filenames[power_conf->difficulty];
+  const char *filename = high_scores_pathname ();
 
   /* allocate a temporary buffer */
   filedata = memory_allocation (SIZE_OF_SCORES_FILE);

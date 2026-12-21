@@ -43,6 +43,9 @@ static char config_file_name[] = CONFIG_FILE_NAME;
 static char *configname = NULL;
 static bool configfile_check_dir ();
 static void configfile_reset_values ();
+#ifndef _WIN32
+static char *data_dir = NULL;
+#endif
 
 /** 
  * Reset all configuration values
@@ -169,7 +172,7 @@ configfile_check_dir (void)
     {
       LOG_WARN ("couldn't find/open config directory '%s'", config_dir);
       LOG_WARN ("attempting to create it...");
-      create_dir (config_dir);
+      create_dirs (config_dir);
       if (!opendir (config_dir))
         {
           LOG_ERR ("opendir(%s) fail", config_dir);
@@ -410,6 +413,13 @@ configfile_free (void)
       free_memory (config_dir);
       config_dir = NULL;
     }
+#ifndef _WIN32
+  if (data_dir != NULL)
+    {
+      free_memory (data_dir);
+      data_dir = NULL;
+    }
+#endif
   if (configname != NULL)
     {
       free_memory (configname);
@@ -623,3 +633,42 @@ configfile_get_lang (void)
 {
   return lang_to_text[power_conf->lang];
 }
+
+#ifndef _WIN32
+/**
+ * Return the user's data directory "$XDG_DATA_HOME/tlk-games" and create it
+ * if needed
+ * @return Pathname of the directory, or NULL if it can't be created
+ */
+const char *
+configfile_get_data_dir (void)
+{
+  Uint32 length;
+  const char *home = getenv ("XDG_DATA_HOME");
+  const char *subdir = "";
+  if (data_dir != NULL)
+    {
+      return data_dir;
+    }
+  if (home == NULL || home[0] != '/')
+    {
+      home = getenv ("HOME") ? getenv ("HOME") : ".";
+      subdir = "/.local/share";
+    }
+  length = strlen (home) + strlen (subdir) + strlen (config_filename) + 2;
+  data_dir = memory_allocation (length);
+  if (data_dir == NULL)
+    {
+      LOG_ERR ("not enough memory to allocate %i bytes!", length);
+      return NULL;
+    }
+  snprintf (data_dir, length, "%s%s/%s", home, subdir, config_filename);
+  if (!create_dirs (data_dir))
+    {
+      free_memory (data_dir);
+      data_dir = NULL;
+      return NULL;
+    }
+  return data_dir;
+}
+#endif
