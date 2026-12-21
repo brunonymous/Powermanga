@@ -19,7 +19,7 @@ install-data-hook:
 	-for suffix in "-easy" "" "-hard"; do \
 	  touch "$(DESTDIR)/$(scoredir)/$(score)$$suffix"; \
 	  chown root:games "$(DESTDIR)/$(scoredir)/$(score)$$suffix"; \
-	  chmod 644 "$(DESTDIR)/$(scoredir)/$(score)$$suffix"; \
+	  chmod 664 "$(DESTDIR)/$(scoredir)/$(score)$$suffix"; \
 	done
 
 if ASSEMBLY

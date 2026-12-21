@@ -1485,6 +1485,36 @@ create_dir (const char *dirname)
 #endif
 }
 
+/**
+ * Create a directory and each of its missing parent directories
+ * @param dirname Pathname of the directory
+ * @return TRUE if it completed successfully or FALSE otherwise
+ */
+bool
+create_dirs (const char *dirname)
+{
+  bool result;
+  char *slash;
+  Uint32 length = strlen (dirname) + 1;
+  char *pathname = memory_allocation (length);
+  if (pathname == NULL)
+    {
+      LOG_ERR ("not enough memory to allocate %i bytes!", length);
+      return FALSE;
+    }
+  strcpy (pathname, dirname);
+  for (slash = strchr (pathname + 1, '/'); slash != NULL;
+       slash = strchr (slash + 1, '/'))
+    {
+      *slash = 0;
+      create_dir (pathname);
+      *slash = '/';
+    }
+  result = create_dir (pathname);
+  free_memory (pathname);
+  return result;
+}
+
 #if defined(_WIN32_WCE)
 #define PARAMAX_LEN 256
 #ifndef SPI_GETPLATFORMMANUFACTURER
